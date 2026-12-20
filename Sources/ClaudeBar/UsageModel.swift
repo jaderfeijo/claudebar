@@ -94,6 +94,9 @@ final class UsageModel: ObservableObject {
             windows = Self.parse(data)
             stale = false
             lastError = nil
+        } catch OAuthError.invalidGrant {
+            disconnect()
+            lastError = OAuthError.invalidGrant.errorDescription
         } catch {
             stale = true
         }

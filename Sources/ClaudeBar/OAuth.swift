@@ -19,9 +19,13 @@ struct Token: Codable {
 
 enum OAuthError: LocalizedError {
     case exchangeFailed(String)
+    /// The grant (code or refresh token) is expired or revoked — the user must reconnect.
+    case invalidGrant
     var errorDescription: String? {
-        if case .exchangeFailed(let msg) = self { return msg }
-        return nil
+        switch self {
+        case .exchangeFailed(let msg): return msg
+        case .invalidGrant: return "Session expired — reconnect your account."
+        }
     }
 }
 
@@ -112,6 +116,10 @@ enum OAuth {
         }
 
         guard (resp as? HTTPURLResponse)?.statusCode == 200 else {
+            if let err = try? JSONDecoder().decode([String: String].self, from: data),
+               err["error"] == "invalid_grant" {
+                throw OAuthError.invalidGrant
+            }
             let msg = String(data: data, encoding: .utf8) ?? "token exchange failed"
             throw OAuthError.exchangeFailed(String(msg.prefix(200))) // cap reflected server output
         }

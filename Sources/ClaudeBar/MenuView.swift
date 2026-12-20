@@ -32,7 +32,8 @@ struct MenuView: View {
                 Spacer()
             }
             if model.windows.isEmpty {
-                Text("Loading…").font(.subheadline).foregroundStyle(.secondary)
+                Text(model.stale ? "Couldn't load usage — will retry." : "Loading…")
+                    .font(.subheadline).foregroundStyle(.secondary)
             }
             ForEach(model.windows) { w in
                 VStack(alignment: .leading, spacing: 7) {
